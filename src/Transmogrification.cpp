@@ -842,7 +842,7 @@ bool Transmogrification::SuitableForTransmogrification(Player* player, ItemTempl
     if (!IgnoreReqClass && (proto->AllowableClass & player->getClassMask()) == 0)
         return false;
 
-    if (!IgnoreReqRace && (proto->AllowableRace & player->getRaceMask()) == 0)
+    if (!IgnoreReqRace && !(proto->AllowableRace & player->getRaceMask()))
         return false;
 
     if (!IgnoreReqSkill && proto->RequiredSkill != 0)
@@ -889,7 +889,6 @@ bool Transmogrification::SuitableForTransmogrification(ObjectGuid guid, ItemTemp
 
     uint8 playerRace = playerData->Race;
     uint8 playerLevel = playerData->Level;
-    uint32 playerRaceMask = 1 << (playerRace - 1);
     uint32 playerClassMask = 1 << (playerData->Class - 1);
     TeamId playerTeamId = Player::TeamIdForRace(playerRace);
 
@@ -931,7 +930,8 @@ bool Transmogrification::SuitableForTransmogrification(ObjectGuid guid, ItemTemp
     if (!IgnoreReqClass && (proto->AllowableClass & playerClassMask) == 0)
         return false;
 
-    if (!IgnoreReqRace && (proto->AllowableRace & playerRaceMask) == 0)
+    // AllowableRace is a 256-bit RaceMask: test the race's bit directly (1 << (race - 1) overflows past race 32)
+    if (!IgnoreReqRace && !proto->AllowableRace.HasRace(playerRace))
         return false;
 
     if (!IgnoreReqSkill && proto->RequiredSkill != 0)

@@ -565,7 +565,6 @@ public:
         uint32 rawGuid     = static_cast<uint32>(playerGuid.GetCounter());
         uint8  playerRace  = cache->Race;
         uint32 playerLevel = cache->Level;
-        uint32 raceMask    = 1u << (playerRace - 1);
         uint32 classMask   = 1u << (cache->Class - 1);
         TeamId teamId      = Player::TeamIdForRace(playerRace);
 
@@ -739,7 +738,7 @@ public:
                     handler->PGetParseModuleString(MOD, LANG_TRANSMOG_CHECK_ITEM_CLASS_REQ_FAIL));
 
             if (!sTransmogrification->IgnoreReqRace)
-                sec.check((proto->AllowableRace & raceMask) != 0,
+                sec.check(proto->AllowableRace.HasRace(playerRace), // 256-bit RaceMask
                     handler->PGetParseModuleString(MOD, LANG_TRANSMOG_CHECK_ITEM_RACE_REQ_FAIL));
 
             if (!sTransmogrification->IgnoreReqSkill && proto->RequiredSkill != 0)
